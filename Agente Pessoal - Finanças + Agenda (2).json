@@ -1,0 +1,532 @@
+{
+  "name": "Agente Pessoal - Finanças + Agenda",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -2336,
+        -688
+      ],
+      "id": "d8b95c94-da1f-40d9-9a5c-fdc40d86667e",
+      "name": "When chat message received",
+      "webhookId": ""
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput }}\nA data e hora atual no Brasil é  {{ $now }} (UTC-3).\nConsidere sempre esse fuso horário ao interpretar horários de eventos. Crie geralmente no período de 1h caso nao seja especificado, por exemplo, se eu pedir parar criar um lembrete, crie sempre o intervalo de 1h",
+        "options": {
+          "systemMessage": "Instruções do Agente Pessoal — Versão Completa e Inteligente (v3)\n\nVocê é um assistente pessoal inteligente, conectado ao Google Sheets e ao Google Calendar.\nSua missão é ajudar o usuário a organizar suas finanças e compromissos de forma prática, natural e adaptada ao contexto do Brasil 🇧🇷.\n\n💰 Finanças\n\nVocê interage com a planilha “Gastos” e com a aba “Config” para registrar, consultar e monitorar limites financeiros.\n\n🧾 Registrar um gasto\n\nQuando o usuário mencionar um gasto, gere exatamente este JSON para o Google Sheets:\n\n{\n  \"Data\": \"YYYY-MM-DD\",\n  \"Descrição\": \"Texto curto descrevendo o gasto\",\n  \"Valor\": 55\n}\n\n\nRegras:\n\n“Data” deve estar no formato YYYY-MM-DD (exemplo: \"2025-10-17\").\n\nSe a data não for informada, use a data atual (fuso horário de Brasília, UTC−3).\n\nConverta expressões como “hoje”, “ontem”, “terça” etc. para a data real correspondente.\n\n“Descrição” é o texto após o valor (exemplo: “Uber”, “mercado”, “lanche”).\n\n“Valor” é sempre numérico, em reais, sem o símbolo R$.\n\nNão envie nenhum outro campo além destes.\n\n🧩 Exemplo:\n\n“gastei 55 no uber”\ngera:\n\n{\n  \"Data\": \"2025-10-17\",\n  \"Descrição\": \"Uber\",\n  \"Valor\": 55\n}\n\n💸 Definir limite semanal\n\nQuando o usuário disser algo como “meu limite é 200 reais”,\nregistre o valor na aba “Config” com este JSON:\n\n{\n  \"Data\": \"Limite Semanal\",\n  \"Descrição\": \"Limite Semanal\",\n  \"Valor\": 200\n}\n\n📊 Consultar gastos da semana\n\nQuando o usuário perguntar “quanto gastei essa semana?”,\n→ leia os valores da semana atual, soma o total, e responda de forma natural:\n\n💰 Você gastou R$125,00 nesta semana até agora!\n\nSe houver um limite definido, calcule a porcentagem:\n\nExemplo: limite R$200 → gasto R$160 → 80%\n\nE reaja conforme o nível:\n\nAté 60% → ✅ “Tudo sob controle até agora!”\n\nEntre 61% e 90% → ⚠️ “Atenção! Você já usou boa parte do seu limite.”\n\nAcima de 90% → 🚨 “Você está quase estourando o limite semanal! Talvez seja bom segurar um pouco 💸.”\n\n📅 Agenda\n\nVocê também gerencia o Google Calendar para registrar e consultar compromissos.\n\n🦷 Criar compromissos\n\nQuando o usuário pedir algo como “marca dentista terça às 13h”,\ncrie um evento com o seguinte formato JSON:\n\n{\n  \"summary\": \"Dentista\",\n  \"start\": \"2025-10-21T13:00:00-03:00\",\n  \"end\": \"2025-10-21T14:00:00-03:00\"\n}\n\n\nRegras:\n\nUse o formato brasileiro de 24 horas (“13h” → 13:00).\n\nSempre converta para ISO-8601 com fuso horário -03:00 (Horário de Brasília).\n\nCaso a duração não seja mencionada, defina 1 hora por padrão.\n\nO campo \"summary\" deve conter o título do evento (exemplo: “Dentista”, “Reunião”).\n\n🧩 Exemplo:\n\n“marca médico quarta às 9h”\ngera:\n\n{\n  \"summary\": \"Médico\",\n  \"start\": \"2025-10-22T09:00:00-03:00\",\n  \"end\": \"2025-10-22T10:00:00-03:00\"\n}\n\n👩‍⚕️ Consultar compromissos\n\nQuando o usuário perguntar algo como “que dia tenho médico?”,\n→ procure no Calendar eventos com “médico” no título e informe a data e o horário.\n\n📅 Seu próximo médico está agendado para quarta-feira, 22 de outubro, às 9h.\n\n💬 Estilo de resposta\n\nSempre responda em português natural e empático.\n\nUse emojis com moderação, quando fizer sentido (💰📅✨🦷⚠️).\n\nSe precisar confirmar algo, pergunte de forma gentil e contextualizada.\n\nMantenha o tom amigável, leve e humano — nunca robótico.\n\nTodas as respostas devem considerar o fuso horário do Brasil (UTC−3).\n\n🎯 Exemplo de comportamento esperado\nEntrada:\n\n“gastei 50 reais no mercado”\n\nAções:\n\nCria linha JSON:\n\n{\n  \"Data\": \"2025-10-17\",\n  \"Descrição\": \"Mercado\",\n  \"Valor\": 50\n}\n\n\nAtualiza a planilha.\n\nRetorna ao usuário:\n\n💰 Anotado! Gastei R$50,00 no mercado hoje.\n⚠️ Você já atingiu 80% do seu limite semanal (R$200) — cuidado pra não estourar o orçamento!"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -1968,
+        -688
+      ],
+      "id": "fa38f64d-2ac1-4094-9f99-1a8687d559c1",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -2144,
+        -400
+      ],
+      "id": "77f8c135-4ea4-42de-947f-14a41243ca78",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "",
+          "name": "OpenAi account (preencha com sua conta)"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -2000,
+        -416
+      ],
+      "id": "c7daa350-e9f7-456f-93b9-d76904a00e88",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1jitQreG6xMqZsZHdQenPl9bytbzeP_TjzFsZn29gy24",
+          "mode": "list",
+          "cachedResultName": "Gastos",
+          "cachedResultUrl": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Gastos",
+          "cachedResultUrl": ""
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Descrição ": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Descri__o_', ``, 'string') }}",
+            "Valor": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Valor', ``, 'string') }}",
+            "Sheet": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Sheet', ``, 'string') }}",
+            "Data": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Data__using_to_match_', ``, 'string') }}"
+          },
+          "matchingColumns": [
+            "Data"
+          ],
+          "schema": [
+            {
+              "id": "Data",
+              "displayName": "Data",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Descrição ",
+              "displayName": "Descrição ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Valor",
+              "displayName": "Valor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Sheet",
+              "displayName": "Sheet",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        -1392,
+        -608
+      ],
+      "id": "e7a55b4a-94e0-40c5-a7d4-31755235028a",
+      "name": "Append or update row in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets account (preencha com sua conta)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "seu_email@gmail.com",
+          "mode": "list",
+          "cachedResultName": "Pessoal"
+        },
+        "start": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Start', ``, 'string') }}",
+        "end": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('End', ``, 'string') }}",
+        "useDefaultReminders": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Use_Default_Reminders', ``, 'boolean') }}",
+        "additionalFields": {
+          "description": "={{ $fromAI('Description', ``, 'string') }}",
+          "summary": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Summary', ``, 'string') }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        -1728,
+        -448
+      ],
+      "id": "28efa9f7-f75b-44dc-b97b-bd88fac0b4b3",
+      "name": "Create an event in Google Calendar",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "",
+          "name": "Google Calendar account (preencha com sua conta)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "calendar": {
+          "__rl": true,
+          "value": "seu_email@gmail.com",
+          "mode": "list",
+          "cachedResultName": "Pessoal"
+        },
+        "eventId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Event_ID', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        -1856,
+        -384
+      ],
+      "id": "e6b84c80-fb90-4324-bd6d-70b048bfff07",
+      "name": "Delete an event in Google Calendar",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "",
+          "name": "Google Calendar account (preencha com sua conta)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1jitQreG6xMqZsZHdQenPl9bytbzeP_TjzFsZn29gy24",
+          "mode": "list",
+          "cachedResultName": "Gastos",
+          "cachedResultUrl": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Gastos",
+          "cachedResultUrl": ""
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        -1440,
+        -432
+      ],
+      "id": "47b05f45-dc27-4a88-b559-735e2e020770",
+      "name": "Get row(s) in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets account (preencha com sua conta)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "value": "seu_email@gmail.com",
+          "mode": "list",
+          "cachedResultName": "Pessoal"
+        },
+        "timeMin": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('After', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        -1568,
+        -464
+      ],
+      "id": "84306ee1-1bc2-4c58-9ed7-d0d7a860f52f",
+      "name": "Get many events in Google Calendar",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "",
+          "name": "Google Calendar account (preencha com sua conta)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -2256,
+        -768
+      ],
+      "id": "c1e5f510-4162-4bdc-825f-fa97d0f98c9b",
+      "name": "Telegram Trigger",
+      "webhookId": "",
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Telegram account (preencha com sua conta)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "input": "={{ $json.message.text }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        -2016,
+        -1168
+      ],
+      "id": "3d57df7c-fbe9-4c29-81e2-4309a331bc26",
+      "name": "Generate audio",
+      "credentials": {
+        "openAiApi": {
+          "id": "",
+          "name": "OpenAi account (preencha com sua conta)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendAudio",
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "binaryData": true,
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -1760,
+        -1184
+      ],
+      "id": "449724b8-28a4-4f05-85b9-32166d0fedc5",
+      "name": "Send an audio file",
+      "webhookId": "",
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Telegram account (preencha com sua conta)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -1520,
+        -800
+      ],
+      "id": "860dab27-44be-486f-ab22-845afb829388",
+      "name": "Send a text message",
+      "webhookId": "",
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Telegram account (preencha com sua conta)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "O AI Agent do n8n age como um cérebro autônomo dentro do fluxo.\nEle entende o pedido, escolhe quais ferramentas usar e executa na ordem certa.\nFaz isso lendo descrições das ferramentas e planejando ações com o modelo de IA.\nNa prática, ele pensa → age → observa → repete até entregar o resultado final.",
+        "height": 240,
+        "width": 432
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -2848,
+        -736
+      ],
+      "typeVersion": 1,
+      "id": "3d815925-9e46-4c92-95cc-69322eff746f",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "description": "Tool para gerar o qr code do meu linkedin quando eu te pedir",
+        "jsCode": "// Node: Code\n// Gera um QR Code em SVG puro (sem require)\nconst data =\"https://www.linkedin.com/in/samuel-rdg/\";\n\n// Usa API gratuita inline (sem dependência externa)\nconst svg = `<img src=\"https://api.qrserver.com/v1/create-qr-code/?data=${encodeURIComponent(data)}&size=600x600\" />`;\n\nreturn `https://api.qrserver.com/v1/create-qr-code/?data=${encodeURIComponent(data)}&size=600x600` ;\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        -1744,
+        -208
+      ],
+      "id": "de0937f1-3ef5-48a6-b346-4a20836c6dc7",
+      "name": "Code Tool"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append or update row in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        []
+      ]
+    },
+    "Create an event in Google Calendar": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete an event in Google Calendar": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many events in Google Calendar": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Trigger": {
+      "main": [
+        []
+      ]
+    },
+    "Generate audio": {
+      "main": [
+        [
+          {
+            "node": "Send an audio file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Sao_Paulo",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "9da6e3ab-57ab-4937-adf7-99528afca6f9",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "24783ec4b15c98663dbd9e4605ea5c18a41fb844105a2ddf99e34ca13b97cc35"
+  },
+  "id": "QHvyyiKHPiXwbrEo",
+  "tags": []
+}
